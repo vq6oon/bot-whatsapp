@@ -107,6 +107,21 @@ export const HELP = {
       ] },
     ],
   },
+  ig: {
+    format: ".ig <url>",
+    about: "instagram media → chat",
+    sections: [
+      { title: "Usage", rows: [
+        ".ig <url> · video or image back to this chat",
+        "· example: .ig https://www.instagram.com/reel/DgSGcKLs-3l/",
+      ] },
+      { title: "Notes", rows: [
+        "· accepted: instagram.com, *.instagram.com",
+        "· reels, posts and stories links",
+        "· retries on Instagram rate-limits using the Tor proxy",
+      ] },
+    ],
+  },
   anime: {
     format: ".anime <title> [-e <episode>] [-q <quality>] [--info|-i] [--search] [--format-list]",
     about: "anime → drive",
@@ -264,6 +279,7 @@ export const SECTIONS = [
     rows: [
       { short: ".yt <url>", label: "youtube video → drive", help: "yt", menuHelp: true },
       { short: ".ytm <url>", label: "youtube audio → chat", help: "ytm", menuHelp: true },
+      { short: ".ig <url>", label: "instagram media → chat", help: "ig", menuHelp: true },
       { short: ".anime <title>", label: "anime → drive", help: "anime", menuHelp: true },
       { short: ".tiktok <url>", label: "tiktok media", help: "tiktok", menuHelp: true },
     ],
@@ -314,7 +330,7 @@ export function catalogLines({ helpLinks = false } = {}) {
 // Command prefixes that answer to the same help block (e.g. .encode64/.decode64).
 const OWNERS = {
   menu: "menu", info: "info", rules: "rules", checkdrive: "checkdrive",
-  list: "list", upload: "upload", yt: "yt", ytm: "ytm", anime: "anime",
+  list: "list", upload: "upload", yt: "yt", ytm: "ytm", ig: "ig", anime: "anime",
   tiktok: "tiktok", tts: "tts", scan: "scan", hitung: "hitung",
   shorturl: "shorturl",
   morse: "morse", textmorse: "morse",
@@ -332,7 +348,7 @@ export function match(ctx) {
 
 export function helpText(command) {
   const normalized = String(command || "").replace(/^[.-]+/, "").toLowerCase();
-  const owner = OWNERS[normalized] || ["yt", "ytm", "anime", "tiktok", "list", "upload"].find(
+  const owner = OWNERS[normalized] || ["yt", "ytm", "anime", "tiktok", "ig", "list", "upload"].find(
     (k) => normalized.startsWith(k),
   );
   const entry = HELP[owner];
