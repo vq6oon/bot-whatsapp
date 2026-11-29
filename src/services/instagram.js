@@ -8,7 +8,7 @@ import { youtubeDlCommand, ytdlpFailureDetail } from "./youtube.js";
 
 const execFileAsync = promisify(execFile);
 
-export const IG_RETRY_ATTEMPTS = 4;
+export const IG_RETRY_ATTEMPTS = 6;
 const IG_MEDIA_EXTS = new Set(["mp4", "m4v", "webm", "jpg", "jpeg", "png"]);
 
 export function restartTor(torRunner = execFileAsync) {
@@ -37,7 +37,7 @@ export async function downloadInstagram(
   url,
   runCommand = execFileAsync,
   torRestart = restartTor,
-  sleepMs = 6000,
+  sleepMs = 8000,
 ) {
   const { default: youtubedl } = await import("youtube-dl-exec");
   const command = youtubeDlCommand(youtubedl);
