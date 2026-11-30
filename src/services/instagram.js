@@ -104,6 +104,9 @@ export async function downloadInstagram(
     mergeOutputFormat: "mp4",
     maxFilesize: "200M",
   };
+  // A logged-in Instagram cookie (Netscape export in IG_COOKIES) bypasses the
+  // anonymous per-IP rate limit that Tor exits and datacenter IPs keep hitting.
+  if (process.env.IG_COOKIES) common.cookies = process.env.IG_COOKIES;
   const proxy = process.env.YOUTUBE_PROXY;
   if (proxy) common.proxy = proxy;
 

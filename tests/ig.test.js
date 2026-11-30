@@ -255,6 +255,36 @@ test("downloadInstagram re-encodes an incompatible mp4 to a distinct output file
   }
 });
 
+test("downloadInstagram passes IG_COOKIES to yt-dlp", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ig-dl-"));
+  const previous = process.env.IG_COOKIES;
+  process.env.IG_COOKIES = "/tmp/ig-cookies.txt";
+  try {
+    let seenArgs = null;
+    const runner = async (_binary, args) => {
+      seenArgs = args;
+      const template = args[args.indexOf("--output") + 1];
+      await fs.writeFile(template.replace("%(ext)s", "mp4"), Buffer.from("media-bytes"));
+      return { stdout: "", stderr: "" };
+    };
+    await downloadInstagram(
+      "https://www.instagram.com/reel/DgSGcKLs-3l/",
+      runner,
+      async () => ({}),
+      0,
+      async () => ({ videoCodec: "h264", audioCodec: "aac", hasAudio: true }),
+      async () => {},
+    );
+    const cookiesIdx = seenArgs.indexOf("--cookies");
+    assert.notEqual(cookiesIdx, -1);
+    assert.equal(seenArgs[cookiesIdx + 1], "/tmp/ig-cookies.txt");
+  } finally {
+    if (previous === undefined) delete process.env.IG_COOKIES;
+    else process.env.IG_COOKIES = previous;
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("menu advertises .ig alongside the other downloaders", async () => {
   let sent = null;
   const sock = { sendMessage: async (_from, message) => { sent = message; } };

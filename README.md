@@ -47,6 +47,9 @@ YOUTUBE_COOKIES=
 # Optional proxy for YouTube requests, e.g. http://user:pass@host:port
 YOUTUBE_PROXY=
 
+# Instagram login cookies (Netscape format) to bypass the anonymous per-IP rate limit
+IG_COOKIES=
+
 # ani-cli executable, menu shim, and download timeout in ms
 ANI_CLI_BIN=ani-cli
 ANI_CLI_MENU=/usr/local/bin/ani-pick-first
