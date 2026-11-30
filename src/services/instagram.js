@@ -174,7 +174,9 @@ export async function downloadInstagram(
       }
       if (needsWhatsAppTranscode(streams, extension)) {
         const rawName = fileName.replace(/\.[^.]+$/, "");
-        finalName = `${rawName}.mp4`;
+        // Keep a distinct output name: ffmpeg refuses to edit an existing file
+        // in-place, and the raw reel often already carries the .mp4 extension.
+        finalName = `${rawName}-wa.mp4`;
         finalPath = path.join(PATHS.downloads, finalName);
         await encode(filePath, finalPath, streams.hasAudio);
         // The raw reel file no longer matches the returned path; remove it so

@@ -214,6 +214,47 @@ test("downloadInstagram retries and returns the produced file", async () => {
   }
 });
 
+test("downloadInstagram re-encodes an incompatible mp4 to a distinct output file", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ig-dl-"));
+  try {
+    const runner = async (_binary, args) => {
+      const template = args[args.indexOf("--output") + 1];
+      await fs.writeFile(template.replace("%(ext)s", "mp4"), Buffer.from("raw-hevc-bytes"));
+      return { stdout: "", stderr: "" };
+    };
+    const encoded = [];
+    const media = await downloadInstagram(
+      "https://www.instagram.com/reel/DgSGcKLs-3l/",
+      runner,
+      async () => ({}),
+      0,
+      async () => ({ videoCodec: "hevc", audioCodec: "aac", hasAudio: true }),
+      async (input, output) => {
+        encoded.push({ input, output });
+        await fs.writeFile(output, Buffer.from("wa-ready-bytes"));
+      },
+    );
+
+    assert.equal(encoded.length, 1);
+    assert.notEqual(encoded[0].output, encoded[0].input);
+    assert.match(encoded[0].output, /-wa\.mp4$/);
+    assert.match(media.fileName, /-wa\.mp4$/);
+    assert.deepEqual(media.buffer, Buffer.from("wa-ready-bytes"));
+
+    const parent = path.dirname(media.filePath);
+    const leftovers = (await fs.readdir(parent)).filter(
+      (name) => name.startsWith("instagram-"),
+    );
+    assert.equal(leftovers.length, 1);
+    assert.equal(leftovers[0], media.fileName);
+    await Promise.all(
+      leftovers.map((name) => fs.rm(path.join(parent, name), { force: true })),
+    );
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("menu advertises .ig alongside the other downloaders", async () => {
   let sent = null;
   const sock = { sendMessage: async (_from, message) => { sent = message; } };
