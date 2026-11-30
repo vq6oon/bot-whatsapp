@@ -192,6 +192,8 @@ test("downloadInstagram retries and returns the produced file", async () => {
       runner,
       fakeTor,
       0,
+      async () => ({ videoCodec: "h264", audioCodec: "aac", hasAudio: true }),
+      async (input, output) => { await fs.writeFile(output, Buffer.from("media-bytes")); },
     );
 
     assert.equal(attempts.length, 2);
