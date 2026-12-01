@@ -7,6 +7,7 @@ import { PATHS } from "./config.js";
 import { createMessageLogger, logToFile, timeNow } from "./logger.js";
 import { dispatch } from "./router.js";
 import { scheduleReconnect } from "./reconnect.js";
+import { resolveWhatsAppVersion } from "./wa-version.js";
 import { shouldProcessMessage } from "./message-filter.js";
 
 const messageLogger = createMessageLogger();
@@ -15,6 +16,7 @@ const {
   default: makeWASocket,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   DisconnectReason,
 } = bailey;
 
@@ -105,7 +107,10 @@ export async function startBot() {
   fs.mkdirSync(PATHS.logs, { recursive: true });
 
   const { state, saveCreds } = await useMultiFileAuthState(PATHS.auth);
-  const { version } = await fetchLatestBaileysVersion();
+  const version = await resolveWhatsAppVersion({
+    fetchLatestWaWebVersion,
+    fetchLatestBaileysVersion,
+  });
 
   const sock = makeWASocket({
     version,
