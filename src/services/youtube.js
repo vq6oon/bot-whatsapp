@@ -208,7 +208,7 @@ export async function downloadYoutube(url, mode = "mp4", requestedQuality = "bes
 
     const quality = mode === "mp3" ? null : await probeVideoQuality(filePath);
 
-    return { title, fileName: `${title}.${extension}`, mimeType, size: stat.size, filePath, quality };
+    return { title, fileName: `${title}.${extension}`, mimeType, size: stat.size, filePath, quality, ...(buffer ? { buffer } : {}) };
   } catch (error) {
     await cleanupPartials();
     throw error;
