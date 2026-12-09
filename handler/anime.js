@@ -154,12 +154,12 @@ export async function run(
       return sendText("✗ Anime search is temporarily unavailable. Try again later.");
     }
     if (!anime) {
-      return sendText(`✗ No anime found for ${query}. Try: .anime "${query}" --search`);
+      return sendText(`✗ No anime found for ${query}.\n· Try: .anime "${query}" --search`);
     }
 
-    const caption = `*${anime.title || anime.title_english || "Unknown title"}*\n\n` +
-      `Episodes: ${anime.episodes || "?"}\nScore: ${anime.score || "?"}\nAired: ${anime.aired?.string || "?"}\n\n` +
-      `Synopsis: ${anime.synopsis || "No synopsis yet."}\n\n` +
+    const caption = `· ${anime.title || anime.title_english || "Unknown title"}\n\n` +
+      `· Episodes: ${anime.episodes || "?"}\n· Score: ${anime.score || "?"}\n· Aired: ${anime.aired?.string || "?"}\n\n` +
+      `· Synopsis: ${anime.synopsis || "No synopsis yet."}\n\n` +
       `→ ${anime.url || `https://myanimelist.net/anime/${anime.mal_id}`}`;
     const imageUrl = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url;
 
@@ -186,14 +186,12 @@ export async function run(
         .filter(Boolean)
       : [];
     if (!titles.length) {
-      return sendText(
-        `✗ No title list for ${query}. ani-cli may have a single match; try: .anime "${query}" -e 1`,
-      );
+      return sendText(`✗ No title list for ${query}. ani-cli may have a single match.\n· Try: .anime "${query}" -e 1`);
     }
 
     const options = titles.map((title) => `· ${formatAnimeTitle(title)}`).join("\n");
     return sendText(
-      `Available titles for ${query}:\n${options}\n\nPick one and run: .anime "<title>" -e <episode> -q <quality>`,
+      `· Available titles for ${query}:\n${options}\n\n· Next: .anime "<title>" -e <episode> -q <quality>`,
     );
   }
 
@@ -212,8 +210,7 @@ export async function run(
     }
     const options = qualities.map((quality) => `· ${quality}p`).join("\n");
     return sendText(
-      `Available formats for ${parsed.title} episode ${episode}:\n${options}\n\n` +
-      `Pick one: .anime ${formatAnimeTitle(parsed.title)} -e ${episode} -q ${qualities[0]}`,
+      `· Available formats for ${parsed.title} episode ${episode}:\n${options}\n\n· Format: .anime ${formatAnimeTitle(parsed.title)} -e ${episode} -q ${qualities[0]}`,
     );
   }
 

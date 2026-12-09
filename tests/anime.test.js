@@ -291,7 +291,7 @@ test(".anime --format-list lists qualities without downloading", async () => {
   assert.equal(downloads, 0);
   assert.equal(uploaded.length, 0);
   assert.match(output.messages[0].text, /Checking formats for yani neko episode 2/);
-  assert.match(output.messages[1].text, /Available formats for yani neko episode 2/);
+  assert.match(output.messages[1].text, /· Available formats for yani neko episode 2/);
   assert.match(output.messages[1].text, /· 1080p/);
   assert.match(output.messages[1].text, /· 720p/);
   assert.match(output.messages[1].text, /\.anime "yani neko" -e 2 -q 1080/);
@@ -317,10 +317,10 @@ test(".anime --search lists anime titles without downloading", async () => {
   assert.deepEqual(searched, ["dandadan s2"]);
   assert.equal(downloaded.length, 0);
   assert.match(output.messages[0].text, /Searching anime for dandadan s2/);
-  assert.match(output.messages[1].text, /Available titles for dandadan s2/);
+  assert.match(output.messages[1].text, /· Available titles for dandadan s2/);
   assert.match(output.messages[1].text, /· "Dandadan"/);
   assert.match(output.messages[1].text, /· "Dandadan 2nd Season"/);
-  assert.match(output.messages[1].text, /Pick one and run/);
+  assert.match(output.messages[1].text, /· Next:/);
 });
 
 test(".anime --search reports when no anime titles are found", async () => {
@@ -336,7 +336,7 @@ test(".anime --search reports when no anime titles are found", async () => {
   );
 
   assert.match(output.messages[0].text, /Searching anime for unknown anime/);
-  assert.match(output.messages[1].text, /No title list for unknown anime/);
+  assert.match(output.messages.at(-1).text, /✗ No title list for unknown anime\. ani-cli may have a single match\.\n· Try: \.anime "unknown anime" -e 1/);
 });
 
 test(".anime --format-list handles empty and failed probes", async () => {

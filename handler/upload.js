@@ -30,14 +30,14 @@ export async function run(
 
   const hasCaption = text.trim().length > ".upload".length;
   if (hasCaption && !text.startsWith(".upload ")) {
-    return sendText("Format: send .upload with media or reply to media with .upload");
+    return sendText("Format: .upload with media or reply to media with .upload");
   }
   const customName = hasCaption ? text.slice(".upload".length).trim() : "";
   const quotedMedia = getMedia(quoted);
   const ownMedia = getMedia(msg?.message);
   const media = quotedMedia || ownMedia;
   if (!media) {
-    return sendText("Send .upload with a photo, video, audio, or document, or reply to media with .upload.");
+    return sendText("Format: .upload with media or reply to media with .upload");
   }
 
   try {
@@ -54,15 +54,15 @@ export async function run(
     const uploaded = await drive.uploadToDrive(auth, buffer, fileName, mimeType);
     const link = uploaded.webViewLink || `https://drive.google.com/file/d/${uploaded.id}/view`;
     const status = uploaded.reused ? "already in Google Drive" : "saved to Google Drive";
-    return sendText(`✓ File ${status}\n\n*${uploaded.name || fileName}*\n→ ${link}`);
+    return sendText(`✓ File ${status}\n\n· ${uploaded.name || fileName}\n→ ${link}`);
   } catch (error) {
     console.error("upload:", error?.message || error);
     if (error?.code === 401 || error?.response?.status === 401) {
-      return sendText("✗ Google Drive token rejected. Re-run node get_token.js and update credentials/token.json.");
+      return sendText(`✗ Failed to upload to Google Drive.\n· Google Drive token rejected. Re-run node get_token.js and update credentials/token.json.`);
     }
     if (error?.code === 403 || error?.response?.status === 403) {
-      return sendText("✗ Google denied Drive access. Make sure the Drive API is enabled and the drive.file scope is allowed.");
+      return sendText(`✗ Failed to upload to Google Drive.\n· Google denied access. Check Drive API and OAuth scope.`);
     }
-    return sendText("✗ Failed to upload the file to Google Drive. Check the connection, OAuth token, and folder ID.");
+    return sendText(`✗ Failed to upload to Google Drive.\n· Check connection, OAuth token, and folder ID.`);
   }
 }

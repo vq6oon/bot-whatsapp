@@ -34,8 +34,10 @@ test("checkdrive reports configured folder and file count", async () => {
   await checkdrive.run(output, drive);
 
   assert.equal(output.messages[0], "· Checking Google Drive...");
-  assert.match(output.messages.at(-1), /Kamui-Bot/);
-  assert.match(output.messages.at(-1), /2/);
+  assert.equal(
+    output.messages.at(-1),
+    "✓ Kamui-Bot · Google Drive\n\n✓ Connected\n· Folder: Kamui-Bot\n· Files: 2\n→ https://drive.google.com/drive/folders/folder-123",
+  );
 });
 
 test("list shows only files matching requested type", async () => {
@@ -54,6 +56,9 @@ test("list shows only files matching requested type", async () => {
 
   assert.equal(output.messages[0], "· Reading Google Drive...");
   assert.match(output.messages.at(-1), /cover\.png/);
+  assert.ok(
+    output.messages.at(-1).includes("· cover.png\n→ https://drive.google.com/file/d/image-id/view"),
+  );
   assert.doesNotMatch(output.messages.at(-1), /clip\.mp4/);
   assert.match(output.messages.at(-1), /drive\.google\.com/);
 });
@@ -147,8 +152,10 @@ test("upload reports the existing Drive file when a duplicate name is found", as
 
   await upload.run({ ...output, text: ".upload holiday.jpg", msg }, drive, media);
 
-  assert.match(output.messages.at(-1), /already in Google Drive/);
-  assert.match(output.messages.at(-1), /old-id/);
+  assert.equal(
+    output.messages.at(-1),
+    "✓ File already in Google Drive\n\n· holiday.jpg\n→ https://drive.google.com/file/d/old-id/view",
+  );
 });
 
 test("Drive commands explain missing folder configuration without API calls", async () => {
@@ -162,6 +169,21 @@ test("Drive commands explain missing folder configuration without API calls", as
   assert.match(output.messages[0], /DRIVE_FOLDER_ID/);
 });
 
+test("checkdrive formats API failures with a short heading", async () => {
+  DRIVE.folderId = "folder-123";
+  const output = textCollector();
+  const drive = {
+    authorize: async () => { throw Object.assign(new Error("token rejected"), { code: 401 }); },
+  };
+
+  await checkdrive.run(output, drive);
+
+  assert.equal(
+    output.messages.at(-1),
+    "✗ Failed to check Google Drive.\n· Google Drive token rejected. Re-run node get_token.js and update credentials/token.json.",
+  );
+});
+
 test("Drive file filter handles unsupported filters and empty file names", () => {
   const files = [
     { name: "photo.JPG" },
@@ -172,7 +194,7 @@ test("Drive file filter handles unsupported filters and empty file names", () =>
 
   assert.deepEqual(filterDriveFiles(files, "photo"), [files[0]]);
   assert.deepEqual(filterDriveFiles(files, "unknown"), files);
-  assert.match(formatDriveList([], null), /No files found/);
+  assert.match(formatDriveList([], null), /✗ No files found/);
 });
 
 test("uploadToDrive reuses an exact-name file instead of creating a duplicate", async () => {

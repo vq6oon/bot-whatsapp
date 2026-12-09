@@ -7,6 +7,9 @@ import * as ig from "../handler/ig.js";
 import * as menu from "../handler/menu.js";
 import * as help from "../handler/help.js";
 import {
+  PATHS,
+} from "../src/config.js";
+import {
   downloadInstagram,
   IG_RETRY_ATTEMPTS,
   igRecoverableFailure,
@@ -165,6 +168,8 @@ test(".ig and .yt match only their own command prefix", () => {
 
 test("downloadInstagram retries and returns the produced file", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ig-dl-"));
+  const originalDownloads = PATHS.downloads;
+  PATHS.downloads = dir;
   try {
     const blocked = Object.assign(new Error("blocked"), {
       code: 1,
@@ -201,6 +206,7 @@ test("downloadInstagram retries and returns the produced file", async () => {
     assert.equal(media.extension, "mp4");
     assert.equal(media.size, "media-bytes".length);
     assert.deepEqual(media.buffer, Buffer.from("media-bytes"));
+    assert.ok(media.filePath.startsWith(`${dir}${path.sep}`));
     const parent = path.dirname(media.filePath);
     const leftovers = (await fs.readdir(parent)).filter(
       (name) => name.startsWith("instagram-"),
@@ -210,12 +216,15 @@ test("downloadInstagram retries and returns the produced file", async () => {
       leftovers.map((name) => fs.rm(path.join(parent, name), { force: true })),
     );
   } finally {
+    PATHS.downloads = originalDownloads;
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
 
 test("downloadInstagram re-encodes an incompatible mp4 to a distinct output file", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ig-dl-"));
+  const originalDownloads = PATHS.downloads;
+  PATHS.downloads = dir;
   try {
     const runner = async (_binary, args) => {
       const template = args[args.indexOf("--output") + 1];
@@ -241,6 +250,7 @@ test("downloadInstagram re-encodes an incompatible mp4 to a distinct output file
     assert.match(media.fileName, /-wa\.mp4$/);
     assert.deepEqual(media.buffer, Buffer.from("wa-ready-bytes"));
 
+    assert.ok(media.filePath.startsWith(`${dir}${path.sep}`));
     const parent = path.dirname(media.filePath);
     const leftovers = (await fs.readdir(parent)).filter(
       (name) => name.startsWith("instagram-"),
@@ -251,6 +261,7 @@ test("downloadInstagram re-encodes an incompatible mp4 to a distinct output file
       leftovers.map((name) => fs.rm(path.join(parent, name), { force: true })),
     );
   } finally {
+    PATHS.downloads = originalDownloads;
     await fs.rm(dir, { recursive: true, force: true });
   }
 });

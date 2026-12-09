@@ -13,7 +13,7 @@ export async function run({ text, sendText }) {
     }
 
     const result = Function(`"use strict"; return (${expression})`)();
-    await sendText(`Result of *${expression}*: *${result}*`);
+    await sendText(`✓ Result: ${expression} = ${result}`);
   } catch {
     await sendText("✗ Calculation failed. Check the expression.");
   }

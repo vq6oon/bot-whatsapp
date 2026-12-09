@@ -30,7 +30,7 @@ export async function run({ text, sock, from, sendText }) {
     const data = json.data;
     const title = data.title || "TikTok video";
     const author = data.author?.unique_id ? `@${data.author.unique_id}` : "Unknown creator";
-    const caption = `TikTok · ${mode.toUpperCase()}\n\n${title}\n${author}\n${url}`;
+    const caption = `· TikTok · ${mode.toUpperCase()}\n\n· ${title}\n· ${author}\n→ ${url}`;
 
     if (mode === "video" || mode === "hd") {
       const videoUrl = mode === "hd"
@@ -44,7 +44,7 @@ export async function run({ text, sock, from, sendText }) {
         document: { url: videoUrl },
         mimetype: "video/mp4",
         fileName: `tiktok-${fileId || "video"}-${quality.toLowerCase()}.mp4`,
-        caption: `TikTok · ${quality}\n\n${title}\n${author}\n${url}`,
+        caption: `· TikTok · ${quality}\n\n· ${title}\n· ${author}\n→ ${url}`,
       });
     } else if (mode === "audio") {
       await sock.sendMessage(from, {
