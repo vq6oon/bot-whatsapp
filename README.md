@@ -82,7 +82,7 @@ One handler runs per message: `src/router.js` walks `HANDLERS` in order and exec
 | `.yt <url> --<360\|480\|720\|1080\|best>` | YouTube video only: streamed to Drive, replies with the link. Without the flag it downloads `best` |
 | `.ytm <url>` | YouTube audio: downloads an MP3 and sends it to the chat as a playable audio message |
 | `.tiktok <url> [video\|hd\|audio\|photo]` | TikTok via tikwm.com; `hd` prefers `hdplay`, `photo` sends each slide |
-| `.x <url> [360\|480\|720\|1080\|best]` | X/Twitter post: sends its video (best h264 rendition at or under the chosen height) or every photo, one message each, with the post text as caption. Needs no X account; media comes from `video.twimg.com` via `api.fxtwitter.com` |
+| `.xdl <url> [360\|480\|720\|1080\|best]` | X/Twitter post: sends its video (best h264 rendition at or under the chosen height) or every photo, one message each, with the post text as caption. Needs no X account; media comes from `video.twimg.com` via `api.fxtwitter.com` |
 | `.tts <text>` | Google TTS voice note (`gtts`, English) |
 | `.scan <url>` | Google Safe Browsing diagnostic lookup |
 | `.hitung <expression>` | Calculator; input is restricted to digits, operators, parentheses, space, `%`, `.` |

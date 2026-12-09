@@ -10,10 +10,10 @@ import {
 
 export const name = "x";
 
-const FORMAT_HINT = "Format: .x <url> [360|480|720|1080|best]";
+const FORMAT_HINT = "Format: .xdl <url> [360|480|720|1080|best]";
 
 export function match(ctx) {
-  return /^\.x(?:\s|$)/.test(ctx.text);
+  return /^\.x(?:dl)?(?:\s|$)/.test(ctx.text);
 }
 
 export function parseArgs(text) {

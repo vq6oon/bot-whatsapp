@@ -140,7 +140,7 @@ test(".x rejects bad arguments without downloading", async () => {
   await xHandler.run({ text: ".x https://x.com/a/status/1 2160", sendText: output.sendText, sock: output.sock, from: "c" }, download);
 
   assert.equal(downloads, 0);
-  assert.match(output.messages[0].text, /Format: \.x <url> \[360\|480\|720\|1080\|best\]/);
+  assert.match(output.messages[0].text, /Format: \.xdl <url> \[360\|480\|720\|1080\|best\]/);
   assert.match(output.messages[1].text, /Send an X post link/);
   assert.match(output.messages[2].text, /Quality must be 360, 480, 720, 1080, or best/);
 });
@@ -303,13 +303,13 @@ test("menu and .help advertise .x alongside the other downloaders", async () => 
   let sent = null;
   const sock = { sendMessage: async (_from, message) => { sent = message; } };
   await menu.run({ sock, from: "chat@s.whatsapp.net" });
-  assert.match(sent.caption, /\.x <url>/);
+  assert.match(sent.caption, /\.xdl <url>/);
   assert.match(sent.caption, /\.help x/);
 
   const output = capture();
   await help.run({ text: ".help x", sendText: output.sendText });
   const block = output.messages[0].text;
-  assert.match(block, /^\.x <url> \[360\|480\|720\|1080\|best\] · x media → chat/);
+  assert.match(block, /^\.xdl <url> \[360\|480\|720\|1080\|best\] · x media → chat/);
   assert.match(block, /\n› Notes\n/);
   assert.match(block, /no X account needed/);
 });

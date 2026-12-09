@@ -46,7 +46,7 @@ test(".help lists every command in the same sections as the menu", async () => {
     ".help [command]", ".info", ".rules", ".checkdrive", ".list [type]",
     ".upload [name]", ".yt <url>", ".ytm <url>", ".anime <title>",
     ".anime <title> --info", ".tiktok <url>", ".tts <text>", ".scan <url>",
-    ".x <url>",
+    ".xdl <url>",
     ".hitung <expression>", ".shorturl <url>", ".morse", ".encode64",
     ".biner", ".sticker",
   ]) {
