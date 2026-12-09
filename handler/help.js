@@ -140,6 +140,21 @@ export const HELP = {
       ] },
     ],
   },
+  mirror: {
+    format: ".mirror <url>",
+    about: "sourceforge → drive",
+    sections: [
+      { title: "Usage", rows: [
+        ".mirror <url> · download a SourceForge release to Google Drive",
+        "· example: .mirror https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x64.tar.xz/download",
+      ] },
+      { title: "Notes", rows: [
+        "· accepted: sourceforge.net project file links and mirrors",
+        "· the browser link must point at a file, not a folder",
+        "· needs DRIVE_FOLDER_ID in .env",
+      ] },
+    ],
+  },
   anime: {
     format: ".anime <title> [-e <episode>] [-q <quality>] [--info|-i] [--search] [--format-list]",
     about: "anime → drive",
@@ -301,6 +316,7 @@ export const SECTIONS = [
       { short: ".x <url>", label: "x media → chat", help: "x", menuHelp: true },
       { short: ".anime <title>", label: "anime → drive", help: "anime", menuHelp: true },
       { short: ".tiktok <url>", label: "tiktok media", help: "tiktok", menuHelp: true },
+      { short: ".mirror <url>", label: "sourceforge → drive", help: "mirror", menuHelp: true },
     ],
   },
   {
@@ -349,7 +365,7 @@ export function catalogLines({ helpLinks = false } = {}) {
 // Command prefixes that answer to the same help block (e.g. .encode64/.decode64).
 const OWNERS = {
   menu: "menu", info: "info", rules: "rules", checkdrive: "checkdrive",
-  list: "list", upload: "upload", yt: "yt", ytm: "ytm", ig: "ig", x: "x", anime: "anime",
+  list: "list", upload: "upload", yt: "yt", ytm: "ytm", ig: "ig", x: "x", mirror: "mirror", anime: "anime",
   tiktok: "tiktok", tts: "tts", scan: "scan", hitung: "hitung",
   shorturl: "shorturl",
   morse: "morse", textmorse: "morse",

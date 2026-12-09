@@ -7,7 +7,7 @@
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js",
-    "test": "node --test tests/drive.test.js tests/yt.test.js tests/ig.test.js tests/x.test.js tests/tts.test.js tests/anime.test.js tests/help.test.js tests/router.test.js tests/wa-version.test.js",
+    "test": "node --test tests/drive.test.js tests/yt.test.js tests/ig.test.js tests/x.test.js tests/tts.test.js tests/anime.test.js tests/help.test.js tests/router.test.js tests/wa-version.test.js tests/mirror.test.js",
     "panel": "node index.js"
   },
   "engines": {
