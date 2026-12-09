@@ -7,6 +7,7 @@ import * as tts from "../handler/tts.js";
 import * as scan from "../handler/scan.js";
 import * as tiktok from "../handler/tiktok.js";
 import * as ig from "../handler/ig.js";
+import * as x from "../handler/x.js";
 import * as yt from "../handler/yt.js";
 import * as ytm from "../handler/ytm.js";
 import * as hitung from "../handler/hitung.js";
@@ -30,6 +31,7 @@ const HANDLERS = [
   scan,
   tiktok,
   ig,
+  x,
   yt,
   ytm,
   hitung,

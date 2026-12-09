@@ -82,6 +82,7 @@ One handler runs per message: `src/router.js` walks `HANDLERS` in order and exec
 | `.yt <url> --<360\|480\|720\|1080\|best>` | YouTube video only: streamed to Drive, replies with the link. Without the flag it downloads `best` |
 | `.ytm <url>` | YouTube audio: downloads an MP3 and sends it to the chat as a playable audio message |
 | `.tiktok <url> [video\|hd\|audio\|photo]` | TikTok via tikwm.com; `hd` prefers `hdplay`, `photo` sends each slide |
+| `.x <url> [360\|480\|720\|1080\|best]` | X/Twitter post: sends its video (best h264 rendition at or under the chosen height) or every photo, one message each, with the post text as caption. Needs no X account; media comes from `video.twimg.com` via `api.fxtwitter.com` |
 | `.tts <text>` | Google TTS voice note (`gtts`, English) |
 | `.scan <url>` | Google Safe Browsing diagnostic lookup |
 | `.hitung <expression>` | Calculator; input is restricted to digits, operators, parentheses, space, `%`, `.` |
@@ -103,7 +104,7 @@ src/config.js           bot identity, PATHS, DRIVE settings
 src/logger.js           console plus data/logs/<date>.log logging
 src/message-filter.js   skips own messages and @channel traffic
 src/reconnect.js        2 second reconnect, stops on loggedOut
-src/services/           drive.js, youtube.js, media.js (Baileys media download), anime.js (search + ani-cli runner)
+src/services/           drive.js, youtube.js, instagram.js, x.js, transcode.js, media.js (Baileys media download), anime.js (search + ani-cli runner)
 src/utils/morse.js      Morse tables
 handler/                one module per command (yt.js and ytm.js are separate), each exporting name, match, run
 tests/                  node:test suites, no WhatsApp session needed
@@ -171,10 +172,10 @@ If `yt-dlp` is not on `PATH`, ani-cli falls back to `ffmpeg`; in that case the f
 
 ```bash
 npm test
-# same as: node --test tests/drive.test.js tests/yt.test.js tests/anime.test.js tests/help.test.js tests/router.test.js
+# same as: node --test tests/drive.test.js tests/yt.test.js tests/ig.test.js tests/x.test.js tests/tts.test.js tests/anime.test.js tests/help.test.js tests/router.test.js tests/wa-version.test.js
 ```
 
-101 tests. `tests/drive.test.js` covers `.checkdrive`, `.list`, `.upload`, their progress lines, file filtering, exact-name reuse, filename helpers, and the menu caption. `tests/yt.test.js` covers the `.yt`/`.ytm` split: progress lines, resolution probing and fallback labels, default and `--` quality flags, rejection of bare qualities and lookalike hosts, the yt-dlp command resolver, cookie validation, and failure detail, the missing-folder guard, Drive upload failure, extractor exit code 1, temporary file cleanup, the audio payload `.ytm` sends, and command-prefix matching. `tests/anime.test.js` covers argument parsing, the usage hint when no flag is given, `--info` and `--search` without downloads, the ani-cli menu capture and title parsing, subtitle discovery and muxing, the Drive upload and caption, cleanup, failure messages, the missing-folder guard, ani-cli's non-interactive flags and fresh-file selection, the quality probe with its format-list error, and the removal of `.anidl` and `.getani`. `tests/help.test.js` covers the `.help` listing, the shared menu catalog, menu-style sections for per-command help, aliases, `<command> --help`, the anime help entry, and emoji/em-dash-free help text. `tests/router.test.js` covers the unknown-message reply and removed-command fallbacks. No network, no WhatsApp session, and no real Drive call: the Drive client and downloader are injected. Use Node 20 or newer; Node 12 rejects `--test`.
+140 tests. `tests/drive.test.js` covers `.checkdrive`, `.list`, `.upload`, their progress lines, file filtering, exact-name reuse, filename helpers, and the menu caption. `tests/yt.test.js` covers the `.yt`/`.ytm` split: progress lines, resolution probing and fallback labels, default and `--` quality flags, rejection of bare qualities and lookalike hosts, the yt-dlp command resolver, cookie validation, and failure detail, the missing-folder guard, Drive upload failure, extractor exit code 1, temporary file cleanup, the audio payload `.ytm` sends, and command-prefix matching. `tests/ig.test.js` covers `.ig` payloads, host rejection, the Tor retry loop, the WhatsApp transcode, and `IG_COOKIES`. `tests/x.test.js` covers URL and status-id parsing across x/twitter/mobile/mirror hosts, post-order media parsing, h264 rendition selection by quality, the caption, video and multi-photo sends, empty posts, injected fetches, transcode-vs-keep, cleanup, and menu/help registration. `tests/anime.test.js` covers argument parsing, the usage hint when no flag is given, `--info` and `--search` without downloads, the ani-cli menu capture and title parsing, subtitle discovery and muxing, the Drive upload and caption, cleanup, failure messages, the missing-folder guard, ani-cli's non-interactive flags and fresh-file selection, the quality probe with its format-list error, and the removal of `.anidl` and `.getani`. `tests/help.test.js` covers the `.help` listing, the shared menu catalog, menu-style sections for per-command help, aliases, `<command> --help`, the anime help entry, and emoji/em-dash-free help text. `tests/router.test.js` covers the unknown-message reply and removed-command fallbacks. No network, no WhatsApp session, and no real Drive call: the Drive client and downloader are injected. Use Node 20 or newer; Node 12 rejects `--test`.
 
 ## Notes
 

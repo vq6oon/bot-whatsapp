@@ -122,6 +122,24 @@ export const HELP = {
       ] },
     ],
   },
+  x: {
+    format: ".x <url> [360|480|720|1080|best]",
+    about: "x media → chat",
+    sections: [
+      { title: "Usage", rows: [
+        ".x <url> · one video, or every photo, back to this chat",
+        ".x <url> 720 · cap the video height",
+        "· example: .x https://x.com/NASA/status/2094024294988701975",
+      ] },
+      { title: "Notes", rows: [
+        "· accepted: x.com, twitter.com, mobile hosts, fixupx/fx mirrors",
+        "· photos arrive one by one, up to the four a post allows",
+        "· a video post downloads only its best h264 rendition",
+        "· gif posts are saved as their silent mp4",
+        "· no X account needed; media comes from video.twimg.com",
+      ] },
+    ],
+  },
   anime: {
     format: ".anime <title> [-e <episode>] [-q <quality>] [--info|-i] [--search] [--format-list]",
     about: "anime → drive",
@@ -280,6 +298,7 @@ export const SECTIONS = [
       { short: ".yt <url>", label: "youtube video → drive", help: "yt", menuHelp: true },
       { short: ".ytm <url>", label: "youtube audio → chat", help: "ytm", menuHelp: true },
       { short: ".ig <url>", label: "instagram media → chat", help: "ig", menuHelp: true },
+      { short: ".x <url>", label: "x media → chat", help: "x", menuHelp: true },
       { short: ".anime <title>", label: "anime → drive", help: "anime", menuHelp: true },
       { short: ".tiktok <url>", label: "tiktok media", help: "tiktok", menuHelp: true },
     ],
@@ -330,7 +349,7 @@ export function catalogLines({ helpLinks = false } = {}) {
 // Command prefixes that answer to the same help block (e.g. .encode64/.decode64).
 const OWNERS = {
   menu: "menu", info: "info", rules: "rules", checkdrive: "checkdrive",
-  list: "list", upload: "upload", yt: "yt", ytm: "ytm", ig: "ig", anime: "anime",
+  list: "list", upload: "upload", yt: "yt", ytm: "ytm", ig: "ig", x: "x", anime: "anime",
   tiktok: "tiktok", tts: "tts", scan: "scan", hitung: "hitung",
   shorturl: "shorturl",
   morse: "morse", textmorse: "morse",
@@ -352,7 +371,7 @@ export function helpText(command) {
     (k) => normalized.startsWith(k),
   );
   const entry = HELP[owner];
-  if (!entry) return `✗ No help for \`${command}\`. Try \`.help\`.`;
+  if (!entry) return `✗ No help for ${command}.\n· Try: .help`;
 
   const heading = `.${entry.format.slice(1)} · ${entry.about}`;
   if (!entry.sections?.length) return heading;
