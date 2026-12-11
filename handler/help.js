@@ -273,15 +273,17 @@ export const HELP = {
   },
   sticker: {
     format: ".sticker / .s",
-    about: "image → sticker",
+    about: "image or video → sticker",
     sections: [
       { title: "Usage", rows: [
-        ".sticker · image attached to the message",
-        ".sticker · or reply to an image with .sticker",
+        ".sticker · media attached to the message",
+        ".sticker · or reply to it with .sticker",
         ".s · alias",
       ] },
       { title: "Output", rows: [
         "· 512×512 webp sticker",
+        "· video: animated, first 3 seconds, no audio",
+        "· oversized animation is re-encoded smaller",
       ] },
     ],
   },
@@ -344,7 +346,7 @@ export const SECTIONS = [
       { short: ".morse / .textmorse", label: "morse", help: "morse" },
       { short: ".encode64 / .decode64", label: "base64", help: "encode64" },
       { short: ".biner / .binarytext", label: "binary", help: "biner" },
-      { short: ".sticker / .s", label: "image → sticker", help: "sticker" },
+      { short: ".sticker / .s", label: "image or video → sticker", help: "sticker" },
     ],
   },
 ];

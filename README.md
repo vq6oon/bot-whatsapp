@@ -92,7 +92,7 @@ One handler runs per message: `src/router.js` walks `HANDLERS` in order and exec
 | `.morse <text>` / `.textmorse <code>` | Morse encode/decode |
 | `.encode64 <text>` / `.decode64 <code>` | Base64 encode/decode |
 | `.biner <text>`, `.textbinary <text>`, `.binarytext <code>` | Binary conversion |
-| `.sticker` / `.s` | Convert an image to a 512×512 WebP sticker (`sharp`) |
+| `.sticker` / `.s` | Convert an image, or the first 3 seconds of a video, to a 512×512 WebP sticker |
 
 ## Project layout
 
