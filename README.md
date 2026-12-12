@@ -2,9 +2,19 @@
 
 WhatsApp bot built on Baileys v6 and Node.js. It downloads media (YouTube, TikTok, anime via ani-cli), stores large files in Google Drive, and bundles small text utilities. Version 3.0.0, ESM (`"type": "module"`).
 
+## Image upscale
+
+Send an image with `.upscale` as its caption, or reply with `.upscale` (2×, default)
+or `.upscale 4` (4×). Image documents are accepted too. Requires `ffmpeg` and
+`ffprobe` on PATH. Local Lanczos enlargement + sharpening, not AI detail recovery.
+The PNG result is sent as a document to avoid photo recompression; no API key
+or external image upload is needed. Static JPEG, PNG and WebP only.
+Input/output: up to 20 MB. Output: up to 16 megapixels, 8192 pixels per side.
+One processing job at a time; use 2× or a smaller image if a limit is exceeded.
+
 ## Requirements
 
-- Node.js 20 or newer (`engines.node` is `>=20`; the test runner needs `node --test`)
+- Node.js 20 or newer (`engines.node` is `>=20`)
 - `ffmpeg` on `PATH`; yt-dlp uses it to extract MP3 and mux MP4, and the anime handler embeds downloaded subtitles with it
 - `python3.11` on `PATH`; `youtube-dl-exec` runs as `python3.11 <youtube-dl-binary>`, override with `YOUTUBE_DL_PYTHON`
 - Google OAuth client and token for the Drive commands (see Drive setup)
@@ -108,7 +118,6 @@ src/reconnect.js        2 second reconnect, stops on loggedOut
 src/services/           drive.js, youtube.js, instagram.js, x.js, transcode.js, media.js (Baileys media download), anime.js (search + ani-cli runner)
 src/utils/morse.js      Morse tables
 handler/                one module per command (yt.js and ytm.js are separate), each exporting name, match, run
-tests/                  node:test suites, no WhatsApp session needed
 tools/panel.js          optional browser editor for bot.js, port 3000
 ```
 
@@ -169,14 +178,6 @@ If `yt-dlp` is not on `PATH`, ani-cli falls back to `ffmpeg`; in that case the f
 - `.list` groups files by extension into audio, video, document, and photo.
 - 401/403/404 responses are translated into OAuth and folder-permission hints.
 
-## Tests
-
-```bash
-npm test
-# same as: node --test tests/drive.test.js tests/yt.test.js tests/ig.test.js tests/x.test.js tests/tts.test.js tests/anime.test.js tests/help.test.js tests/router.test.js tests/wa-version.test.js tests/mirror.test.js
-```
-
-151 tests. `tests/drive.test.js` covers `.checkdrive`, `.list`, `.upload`, their progress lines, file filtering, exact-name reuse, filename helpers, and the menu caption. `tests/yt.test.js` covers the `.yt`/`.ytm` split: progress lines, resolution probing and fallback labels, default and `--` quality flags, rejection of bare qualities and lookalike hosts, the yt-dlp command resolver, cookie validation, and failure detail, the missing-folder guard, Drive upload failure, extractor exit code 1, temporary file cleanup, the audio payload `.ytm` sends, and command-prefix matching. `tests/ig.test.js` covers `.ig` payloads, host rejection, the Tor retry loop, the WhatsApp transcode, and `IG_COOKIES`. `tests/x.test.js` covers URL and status-id parsing across x/twitter/mobile/mirror hosts, post-order media parsing, h264 rendition selection by quality, the caption, video and multi-photo sends, empty posts, injected fetches, transcode-vs-keep, cleanup, and menu/help registration. `tests/anime.test.js` covers argument parsing, the usage hint when no flag is given, `--info` and `--search` without downloads, the ani-cli menu capture and title parsing, subtitle discovery and muxing, the Drive upload and caption, cleanup, failure messages, the missing-folder guard, ani-cli's non-interactive flags and fresh-file selection, the quality probe with its format-list error, and the removal of `.anidl` and `.getani`. `tests/help.test.js` covers the `.help` listing, the shared menu catalog, menu-style sections for per-command help, aliases, `<command> --help`, the anime help entry, and emoji/em-dash-free help text. `tests/mirror.test.js` covers `.mirror` argument parsing, SourceForge host and folder rejection, the injected mirror fetch, progress reporting, partial-file cleanup, already-uploaded reuse, the missing-folder guard, and the help/menu registration. `tests/router.test.js` covers the unknown-message reply and removed-command fallbacks. No network, no WhatsApp session, and no real Drive call: the Drive client and downloader are injected. Use Node 20 or newer; Node 12 rejects `--test`.
 
 ## Notes
 

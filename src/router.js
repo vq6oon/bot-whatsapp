@@ -20,6 +20,7 @@ import * as binary from "../handler/binary.js";
 import * as upload from "../handler/upload.js";
 import * as list from "../handler/list.js";
 import * as sticker from "../handler/sticker.js";
+import * as upscale from "../handler/upscale.js";
 
 // Handler order determines command matching priority.
 const HANDLERS = [
@@ -45,6 +46,7 @@ const HANDLERS = [
   upload,
   list,
   sticker,
+  upscale,
 ];
 
 // Run the first matching handler. Each message triggers one command.

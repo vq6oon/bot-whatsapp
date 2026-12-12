@@ -271,6 +271,22 @@ export const HELP = {
       ] },
     ],
   },
+  upscale: {
+    format: ".upscale [2|4]",
+    about: "enlarge and sharpen an image",
+    sections: [
+      { title: "Usage", rows: [
+        ".upscale · send or reply to an image, default 2×",
+        ".upscale 4 · enlarge 4×",
+      ] },
+      { title: "Notes", rows: [
+        "· local Lanczos enlargement + sharpening, not AI detail recovery",
+        "· JPEG, PNG or WebP; input/output up to 20 MB",
+        "· output up to 16 megapixels and 8192 pixels per side",
+        "· PNG document prevents chat photo recompression",
+      ] },
+    ],
+  },
   sticker: {
     format: ".sticker / .s",
     about: "image or video → sticker",
@@ -346,6 +362,7 @@ export const SECTIONS = [
       { short: ".morse / .textmorse", label: "morse", help: "morse" },
       { short: ".encode64 / .decode64", label: "base64", help: "encode64" },
       { short: ".biner / .binarytext", label: "binary", help: "biner" },
+      { short: ".upscale [2|4]", label: "enlarge and sharpen an image", help: "upscale" },
       { short: ".sticker / .s", label: "image or video → sticker", help: "sticker" },
     ],
   },
@@ -374,7 +391,7 @@ const OWNERS = {
   morse: "morse", textmorse: "morse",
   encode64: "encode64", decode64: "encode64",
   biner: "biner", textbinary: "biner", binarytext: "biner",
-  sticker: "sticker", s: "sticker",
+  sticker: "sticker", s: "sticker", upscale: "upscale",
   help: "help",
 };
 
