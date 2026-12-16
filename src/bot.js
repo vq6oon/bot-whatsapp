@@ -1,9 +1,10 @@
-import makeWASocket, {
+import {
+  makeWASocket,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   fetchLatestWaWebVersion,
   DisconnectReason,
-} from "@whiskeysockets/baileys";
+} from "./baileys.js";
 import { Boom } from "@hapi/boom";
 import qrcode from "qrcode-terminal";
 import P from "pino";

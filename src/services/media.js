@@ -1,5 +1,5 @@
 import P from "pino";
-import { downloadMediaMessage } from "@whiskeysockets/baileys";
+import { downloadMediaMessage } from "../baileys.js";
 
 const silentLogger = P({ level: "silent" });
 

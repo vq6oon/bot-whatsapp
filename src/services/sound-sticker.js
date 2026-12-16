@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { proto, prepareWAMessageMedia, generateWAMessageFromContent } from "@whiskeysockets/baileys";
+import { proto, prepareWAMessageMedia, generateWAMessageFromContent } from "../baileys.js";
 
 let encoderPatched = false;
 

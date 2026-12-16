@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { test } from "node:test";
-import { proto } from "@whiskeysockets/baileys";
+import { proto } from "../src/baileys.js";
 import { encodeVideoSticker, match, run } from "../handler/sticker.js";
 import { addSoundMetadata, canSendSoundSticker, enableSoundStickerEncoding, sendSoundSticker } from "../src/services/sound-sticker.js";
 import { helpText, catalogLines } from "../handler/help.js";
