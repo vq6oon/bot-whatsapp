@@ -5,6 +5,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { PATHS } from "../src/config.js";
 import { downloadQuotedBuffer, downloadOwnBuffer } from "../src/services/media.js";
+import { probeVideoStreams } from "../src/services/transcode.js";
+import { canSendSoundSticker, sendSoundSticker } from "../src/services/sound-sticker.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -12,6 +14,7 @@ export const name = "sticker";
 
 const MAX_STICKER_BYTES = 900 * 1024;
 const MAX_SECONDS = 3;
+const MAX_SOUND_INPUT_BYTES = 20 * 1024 * 1024;
 // Larger frames smear webp hard, so 512 is the cap and fit-inside padding
 // keeps portrait and landscape videos square without cropping.
 const VIDEO_FILTER = "fps=15,scale=512:512:force_original_aspect_ratio=decrease," +
@@ -23,7 +26,7 @@ const FALLBACK_ENCODES = [
 ];
 
 export function match(ctx) {
-  return ctx.text === ".sticker" || ctx.text === ".s";
+  return /^\.(?:sticker|s)(?:\s|$)/.test(ctx.text);
 }
 
 export function pickMedia(msg, quoted) {
@@ -51,13 +54,34 @@ export function videoStickerArgs(input, output, { fps = 15, quality = 70 } = {})
   ];
 }
 
-async function encodeAnimatedWebp(buffer, { encode = execFileAsync, dir = PATHS.downloads } = {}) {
+export function stickerAudioArgs(input, output) {
+  return [
+    "-y", "-i", input, "-t", String(MAX_SECONDS), "-map", "0:a:0", "-vn",
+    "-c:a", "libopus", "-ar", "48000", "-ac", "1", "-b:a", "64k",
+    "-avoid_negative_ts", "make_zero", "-f", "ogg", output,
+  ];
+}
+
+export async function encodeVideoSticker(buffer, { sound = false, encode = execFileAsync, dir = PATHS.downloads } = {}) {
   await fs.mkdir(dir, { recursive: true });
   const id = randomUUID();
   const input = path.join(dir, `sticker-${id}.mp4`);
+  const audioOutput = path.join(dir, `sticker-${id}.ogg`);
 
   try {
     await fs.writeFile(input, buffer);
+    let audio;
+    if (sound) {
+      const probe = (command, args, options) => encode(command, args, { ...options, timeout: 30000 });
+      const { hasAudio } = await probeVideoStreams(input, probe);
+      if (!hasAudio) throw new Error("The video has no audio track. Use .sticker for a silent sticker.");
+      await encode("ffmpeg", stickerAudioArgs(input, audioOutput), {
+        timeout: 120000,
+        maxBuffer: 4 * 1024 * 1024,
+      });
+      audio = await fs.readFile(audioOutput);
+      if (!audio.length) throw new Error("The extracted audio is empty.");
+    }
     let smallest = null;
     for (const options of FALLBACK_ENCODES) {
       const output = path.join(dir, `sticker-${id}-${options.quality}.webp`);
@@ -69,16 +93,17 @@ async function encodeAnimatedWebp(buffer, { encode = execFileAsync, dir = PATHS.
         const webp = await fs.readFile(output);
         await fs.rm(output, { force: true });
         smallest = webp;
-        if (webp.length <= MAX_STICKER_BYTES) return webp;
+        if (webp.length <= MAX_STICKER_BYTES) return { sticker: webp, audio };
       } catch (error) {
         await fs.rm(output, { force: true });
         throw error;
       }
     }
-    // Every rung overshot the budget; the smallest attempt is still a sticker.
-    return smallest;
+    if (sound) throw new Error("The animation is too large. Try a simpler or shorter video.");
+    return { sticker: smallest, audio };
   } finally {
     await fs.rm(input, { force: true });
+    await fs.rm(audioOutput, { force: true });
   }
 }
 
@@ -89,22 +114,36 @@ async function fetchBuffer(msg, media, quoted, quotedContext, mediaService) {
 }
 
 export async function run(
-  { sock, msg, from, quoted, quotedContext, sendText },
+  { sock, msg, from, text = ".sticker", quoted, quotedContext, sendText },
   mediaService = { downloadOwnBuffer, downloadQuotedBuffer },
   encode = execFileAsync,
+  sendSound = sendSoundSticker,
 ) {
+  const args = text.trim().split(/\s+/).slice(1);
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--sound")) {
+    return sendText("Format: .sticker [--sound] / .s [--sound]\n· Sound: send or reply to a video with audio.");
+  }
+  const sound = args[0] === "--sound";
   const media = pickMedia(msg, quoted);
   if (!media) return sendText("✗ Send or reply to an image or video.");
+  if (sound && media.kind !== "video") return sendText("✗ Sound stickers need a video with audio. Send or reply to one with .sticker --sound.");
+  if (sound && !canSendSoundSticker(from)) return sendText("✗ Sound stickers are only supported in private and group chats.");
+  const source = media.quoted ? quoted : msg?.message;
+  if (sound && Number(source?.videoMessage?.fileLength) > MAX_SOUND_INPUT_BYTES) {
+    return sendText("✗ Video too large. Sound stickers accept up to 20 MB.");
+  }
 
-  await sendText(media.kind === "video" ? "· Creating video sticker..." : "· Creating sticker...");
+  await sendText(sound ? "· Creating sound sticker (first 3 seconds)..." : media.kind === "video" ? "· Creating video sticker..." : "· Creating sticker...");
 
   let webp;
+  let audio;
   try {
     const buffer = await fetchBuffer(msg, media, quoted, quotedContext, mediaService);
     if (!buffer?.length) return sendText("✗ The media is empty or could not be downloaded.");
+    if (sound && buffer.length > MAX_SOUND_INPUT_BYTES) return sendText("✗ Video too large. Sound stickers accept up to 20 MB.");
 
     if (media.kind === "video") {
-      webp = await encodeAnimatedWebp(buffer, { encode });
+      ({ sticker: webp, audio } = await encodeVideoSticker(buffer, { sound, encode }));
       if (!webp?.length) return sendText("✗ Could not convert the video to a sticker.");
     } else {
       const sharp = (await import("sharp")).default;
@@ -112,8 +151,17 @@ export async function run(
     }
   } catch (error) {
     console.error("sticker:", error?.stderr || error?.message || error);
+    if (sound && !error?.stderr && !error?.code) return sendText(`✗ ${error.message}`);
     return sendText("✗ Failed to create the sticker.");
   }
 
+  if (sound) {
+    try {
+      return await sendSound(sock, from, { sticker: webp, audio });
+    } catch (error) {
+      console.error("sound sticker:", error?.message || error);
+      return sendText("✗ Failed to send the sound sticker. Try again and make sure WhatsApp is up to date.");
+    }
+  }
   return sock.sendMessage(from, { sticker: webp, isAnimated: media.kind === "video" });
 }

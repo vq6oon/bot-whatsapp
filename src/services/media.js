@@ -1,7 +1,6 @@
 import P from "pino";
-import bailey from "@whiskeysockets/baileys";
+import { downloadMediaMessage } from "@whiskeysockets/baileys";
 
-const { downloadMediaMessage } = bailey;
 const silentLogger = P({ level: "silent" });
 
 // Download media quoted by the user, such as an image or document.

@@ -103,6 +103,21 @@ One handler runs per message: `src/router.js` walks `HANDLERS` in order and exec
 | `.encode64 <text>` / `.decode64 <code>` | Base64 encode/decode |
 | `.biner <text>`, `.textbinary <text>`, `.binarytext <code>` | Binary conversion |
 | `.sticker` / `.s` | Convert an image, or the first 3 seconds of a video, to a 512×512 WebP sticker |
+| `.sticker --sound` / `.s --sound` | Convert a video's first 3 seconds to one animated sticker with its original audio; tap its speaker icon to play |
+
+## Sound stickers
+
+Send a video with `.sticker --sound` as its caption, or reply to a video with
+`.s --sound`. The bot keeps the first 3 seconds of animation and sound together
+in one WhatsApp sound sticker. The video must have an audio track and be at most
+20 MB. Requires `ffmpeg` and `ffprobe` on PATH, and a recent WhatsApp client with
+sound sticker support. Available in private and group chats.
+
+Audio is converted locally to 48 kHz mono Ogg Opus. The WebP includes the sound's
+SHA-256 metadata so WhatsApp can save it with its audio. Baileys v6 lacks the new
+protobuf fields, so `src/services/sound-sticker.js` adds an outgoing encoder
+compatibility hook at runtime; no dependency files are modified. Actual playback
+and saving still need verification in a WhatsApp chat.
 
 ## Project layout
 

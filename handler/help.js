@@ -288,17 +288,21 @@ export const HELP = {
     ],
   },
   sticker: {
-    format: ".sticker / .s",
-    about: "image or video → sticker",
+    format: ".sticker [--sound] / .s [--sound]",
+    about: "image or video → sticker, optional sound",
     sections: [
       { title: "Usage", rows: [
         ".sticker · media attached to the message",
         ".sticker · or reply to it with .sticker",
         ".s · alias",
+        ".sticker --sound · send or reply to a video with audio",
       ] },
       { title: "Output", rows: [
         "· 512×512 webp sticker",
         "· video: animated, first 3 seconds, no audio",
+        "· --sound: one sticker with the video's first 3 seconds of audio",
+        "· tap the speaker icon to play; needs a recent WhatsApp",
+        "· sound input: video up to 20 MB; private and group chats only",
         "· oversized animation is re-encoded smaller",
       ] },
     ],
@@ -363,7 +367,7 @@ export const SECTIONS = [
       { short: ".encode64 / .decode64", label: "base64", help: "encode64" },
       { short: ".biner / .binarytext", label: "binary", help: "biner" },
       { short: ".upscale [2|4]", label: "enlarge and sharpen an image", help: "upscale" },
-      { short: ".sticker / .s", label: "image or video → sticker", help: "sticker" },
+      { short: ".sticker / .s [--sound]", label: "image or video → sticker + optional sound", help: "sticker", menuHelp: true },
     ],
   },
 ];

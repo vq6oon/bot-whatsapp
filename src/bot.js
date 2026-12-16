@@ -1,4 +1,9 @@
-import bailey from "@whiskeysockets/baileys";
+import makeWASocket, {
+  useMultiFileAuthState,
+  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
+  DisconnectReason,
+} from "@whiskeysockets/baileys";
 import { Boom } from "@hapi/boom";
 import qrcode from "qrcode-terminal";
 import P from "pino";
@@ -11,14 +16,6 @@ import { resolveWhatsAppVersion } from "./wa-version.js";
 import { shouldProcessMessage } from "./message-filter.js";
 
 const messageLogger = createMessageLogger();
-
-const {
-  default: makeWASocket,
-  useMultiFileAuthState,
-  fetchLatestBaileysVersion,
-  fetchLatestWaWebVersion,
-  DisconnectReason,
-} = bailey;
 
 // Set WA_PAIR_NUMBER to the bot number to log in without a QR code.
 function maybeRequestPairingCode(sock, registered) {
