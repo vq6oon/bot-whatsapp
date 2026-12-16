@@ -21,6 +21,7 @@ import * as upload from "../handler/upload.js";
 import * as list from "../handler/list.js";
 import * as sticker from "../handler/sticker.js";
 import * as upscale from "../handler/upscale.js";
+import { logLine, timeNow } from "./logger.js";
 
 // Handler order determines command matching priority.
 const HANDLERS = [
@@ -49,15 +50,42 @@ const HANDLERS = [
   upscale,
 ];
 
+function preview(text, limit = 80) {
+  const flat = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (flat.length <= limit) return flat;
+  return flat.slice(0, limit) + "…";
+}
+
+function duration(startedAt) {
+  return ((Date.now() - startedAt) / 1000).toFixed(2);
+}
+
 // Run the first matching handler. Each message triggers one command.
+// Every handler invocation is logged with its name, sender, and duration.
 export async function dispatch(ctx) {
+  const stamp = ctx.time || timeNow();
+
   for (const handler of HANDLERS) {
     if (!handler.match(ctx)) continue;
-    await handler.run(ctx);
+
+    const startedAt = Date.now();
+    logLine(`[${stamp}] > ${handler.name} <- ${ctx.sender} :: ${preview(ctx.text)}`);
+
+    try {
+      await handler.run(ctx);
+    } catch (error) {
+      logLine(
+        `[${stamp}] x ${handler.name} from ${ctx.sender} failed after ${duration(startedAt)}s: ${error?.message || error}`,
+      );
+      throw error;
+    }
+
+    logLine(`[${stamp}] < ${handler.name} done in ${duration(startedAt)}s`);
     return handler.name;
   }
 
   if (typeof ctx.text === "string" && ctx.text.trim()) {
+    logLine(`[${stamp}] ! no handler for ${ctx.sender} :: ${preview(ctx.text)}`);
     await ctx.sendText("Unknown command. Try .menu.");
   }
 
