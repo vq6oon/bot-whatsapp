@@ -29,12 +29,31 @@ export function match(ctx) {
   return /^\.(?:sticker|s)(?:\s|$)/.test(ctx.text);
 }
 
+// GIFs and videos often arrive wrapped in documentMessage when the sender
+// picks "Send as document"; classify by mimetype so they still convert.
+function documentKind(document) {
+  const mimetype = String(document?.mimetype || "").toLowerCase();
+  if (mimetype === "image/gif" || mimetype === "image/webp") return "gif";
+  if (mimetype.startsWith("video/")) return "video";
+  if (mimetype.startsWith("image/")) return "image";
+  return null;
+}
+
+function mediaOf(message) {
+  if (message?.videoMessage) return { kind: "video" };
+  if (message?.imageMessage) return { kind: "image" };
+  if (message?.documentMessage) {
+    const kind = documentKind(message.documentMessage);
+    if (kind) return { kind };
+  }
+  return null;
+}
+
 export function pickMedia(msg, quoted) {
-  const own = msg?.message;
-  if (quoted?.videoMessage) return { kind: "video", quoted: true };
-  if (quoted?.imageMessage) return { kind: "image", quoted: true };
-  if (own?.videoMessage) return { kind: "video", quoted: false };
-  if (own?.imageMessage) return { kind: "image", quoted: false };
+  const fromQuoted = mediaOf(quoted);
+  if (fromQuoted) return { ...fromQuoted, quoted: true };
+  const own = mediaOf(msg?.message);
+  if (own) return { ...own, quoted: false };
   return null;
 }
 
@@ -62,10 +81,10 @@ export function stickerAudioArgs(input, output) {
   ];
 }
 
-export async function encodeVideoSticker(buffer, { sound = false, encode = execFileAsync, dir = PATHS.downloads } = {}) {
+export async function encodeVideoSticker(buffer, { sound = false, encode = execFileAsync, dir = PATHS.downloads, extension = "mp4" } = {}) {
   await fs.mkdir(dir, { recursive: true });
   const id = randomUUID();
-  const input = path.join(dir, `sticker-${id}.mp4`);
+  const input = path.join(dir, `sticker-${id}.${extension}`);
   const audioOutput = path.join(dir, `sticker-${id}.ogg`);
 
   try {
@@ -129,11 +148,11 @@ export async function run(
   if (sound && media.kind !== "video") return sendText("✗ Sound stickers need a video with audio. Send or reply to one with .sticker --sound.");
   if (sound && !canSendSoundSticker(from)) return sendText("✗ Sound stickers are only supported in private and group chats.");
   const source = media.quoted ? quoted : msg?.message;
-  if (sound && Number(source?.videoMessage?.fileLength) > MAX_SOUND_INPUT_BYTES) {
+  if (sound && Number(source?.videoMessage?.fileLength || source?.documentMessage?.fileLength) > MAX_SOUND_INPUT_BYTES) {
     return sendText("✗ Video too large. Sound stickers accept up to 20 MB.");
   }
 
-  await sendText(sound ? "· Creating sound sticker (first 3 seconds)..." : media.kind === "video" ? "· Creating video sticker..." : "· Creating sticker...");
+  await sendText(sound ? "· Creating sound sticker (first 3 seconds)..." : media.kind === "image" ? "· Creating sticker..." : "· Creating video sticker...");
 
   let webp;
   let audio;
@@ -142,8 +161,12 @@ export async function run(
     if (!buffer?.length) return sendText("✗ The media is empty or could not be downloaded.");
     if (sound && buffer.length > MAX_SOUND_INPUT_BYTES) return sendText("✗ Video too large. Sound stickers accept up to 20 MB.");
 
-    if (media.kind === "video") {
-      ({ sticker: webp, audio } = await encodeVideoSticker(buffer, { sound, encode }));
+    if (media.kind === "video" || media.kind === "gif") {
+      ({ sticker: webp, audio } = await encodeVideoSticker(buffer, {
+        sound,
+        encode,
+        extension: media.kind === "gif" ? "gif" : "mp4",
+      }));
       if (!webp?.length) return sendText("✗ Could not convert the video to a sticker.");
     } else {
       const sharp = (await import("sharp")).default;
@@ -163,5 +186,5 @@ export async function run(
       return sendText("✗ Failed to send the sound sticker. Try again and make sure WhatsApp is up to date.");
     }
   }
-  return sock.sendMessage(from, { sticker: webp, isAnimated: media.kind === "video" });
+  return sock.sendMessage(from, { sticker: webp, isAnimated: media.kind !== "image" });
 }

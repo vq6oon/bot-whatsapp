@@ -99,6 +99,50 @@ test("sound command validates arguments and media before downloading", async () 
   assert.ok(catalogLines().some((line) => line.includes("--sound")));
 });
 
+test("gif sent as a document converts to an animated sticker", { timeout: 120000 }, async () => {
+  const { pickMedia } = await import("../handler/sticker.js");
+  assert.deepEqual(pickMedia({ message: { documentMessage: { mimetype: "image/gif" } } }, null), { kind: "gif", quoted: false });
+  assert.deepEqual(pickMedia({ message: {} }, { documentMessage: { mimetype: "image/gif" } }), { kind: "gif", quoted: true });
+  assert.deepEqual(pickMedia({ message: { documentMessage: { mimetype: "application/pdf" } } }, null), null);
+
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "kamui-gif-test-"));
+  try {
+    const input = path.join(dir, "fixture.gif");
+    await exec("ffmpeg", [
+      "-y", "-f", "lavfi", "-i", "testsrc2=size=64x48:rate=12", "-t", "2",
+      "-vf", "split[a][b];[a]palettegen[p];[b][p]paletteuse", input,
+    ]);
+    const buffer = await fs.readFile(input);
+    const sent = [];
+    const replies = [];
+    const sock = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
+    await run({
+      sock, msg: { message: { documentMessage: { mimetype: "image/gif", fileName: "fixture.gif", fileLength: buffer.length } } },
+      from: "123@s.whatsapp.net", text: ".s", sendText: async (text) => replies.push(text),
+    }, { downloadOwnBuffer: async () => buffer }, exec);
+    assert.equal(replies.length, 1);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].content.isAnimated, true);
+    assert.equal(sent[0].content.sticker.toString("ascii", 0, 4), "RIFF");
+    assert.ok(sent[0].content.sticker.length <= 900 * 1024);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("sound sticker validation rejects non-gif documents before downloading", () => {
+  const replies = [];
+  return run({
+    from: "123@s.whatsapp.net",
+    msg: { message: { documentMessage: { mimetype: "application/pdf" } } },
+    quoted: null,
+    text: ".s",
+    sendText: async (text) => replies.push(text),
+  }, { downloadOwnBuffer: () => assert.fail("unexpected download") }).then(() => {
+    assert.match(replies.pop(), /image or video/);
+  });
+});
+
 test("real video conversion clips sound and animation, cleans files, and sends one native message", { timeout: 120000 }, async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "kamui-sticker-test-"));
   try {
